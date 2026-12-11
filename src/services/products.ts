@@ -62,8 +62,8 @@ export async function createProduct(ctx: Ctx, actor: Actor, input: ProductInput,
   let slug = slugify(title);
   if (await ctx.store.products.findOne({ slug })) slug = `${slug}-${Math.random().toString(36).slice(2, 7)}`;
 
-  // Admin (platform) products go live immediately; seller products wait for moderation.
-  const status: T.ProductStatus = owner.sellerId === null ? "approved" : "pending";
+  // Clean platform products go live immediately; every unscanned or seller product waits for review.
+  const status: T.ProductStatus = owner.sellerId === null && scanStatus === "clean" ? "approved" : "pending";
   const product = await ctx.store.products.insert({
     ...baseDoc(), sellerId: owner.sellerId, title, slug, description, categoryId: category.id, priceMinor, currency: "GHS",
     thumbnailKey, galleryKeys, fileKey, fileName: files.file.name, fileSizeBytes: files.file.bytes.byteLength, scanStatus,
@@ -126,7 +126,7 @@ export async function moderateProduct(ctx: Ctx, actor: Actor, productId: string,
   requireAdmin(actor);
   const product = await ctx.store.products.findById(productId);
   if (!product) throw notFound("Product not found");
-  if (decision === "approve" && product.scanStatus === "infected") throw badRequest("Cannot approve an infected file");
+  if (decision === "approve" && product.scanStatus !== "clean") throw badRequest("Only files that passed malware scanning can be approved");
   await ctx.store.products.updateOne(
     { id: productId },
     { $set: { status: decision === "approve" ? "approved" : "rejected", rejectionReason: decision === "reject" ? reason ?? "Rejected by moderator" : undefined } },

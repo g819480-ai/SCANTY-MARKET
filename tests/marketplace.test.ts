@@ -80,6 +80,16 @@ test("infected uploads are rejected when a scanner reports malware", async () =>
   await expectStatus(makeProduct(ctx, admin, cat.id), 400);
 });
 
+test("unscanned files cannot be approved for publication", async () => {
+  const ctx = makeCtx();
+  ctx.scanner = { scan: async () => "unscanned" };
+  const admin = await makeAdmin(ctx);
+  const cat = await makeCategory(ctx, admin);
+  const product = await products.createProduct(ctx, admin, { title: "Pending File", description: "A product awaiting a malware scan.", categoryId: cat.id, price: "10.00" }, { file: { name: "pending.zip", bytes: zipBytes() } });
+  assert.equal(product.status, "pending");
+  await expectStatus(products.moderateProduct(ctx, admin, product.id, "approve"), 400);
+});
+
 test("ownership: a seller cannot read, edit or delete another seller's product (404, no existence leak)", async () => {
   const ctx = makeCtx();
   const admin = await makeAdmin(ctx);

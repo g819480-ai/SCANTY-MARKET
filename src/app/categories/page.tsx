@@ -1,0 +1,3 @@
+import Link from "next/link";
+const categories=["Website Templates","Source Codes & Scripts","WhatsApp Bot Scripts","E-books & PDFs","Graphic Designs","Software & Digital Tools","Online Courses","Programming Resources"];
+export default function CategoriesPage(){return <main className="page"><div className="container"><div className="eyebrow">Browse by need</div><h1 className="pageTitle">Categories</h1><p className="muted">Start with a category, then refine your search.</p><div className="grid4" style={{marginTop:30}}>{categories.map((x,i)=><Link className="category" href={`/products?q=${encodeURIComponent(x)}`} key={x}><i>{String(i+1).padStart(2,"0")}</i>{x}</Link>)}</div></div></main>}

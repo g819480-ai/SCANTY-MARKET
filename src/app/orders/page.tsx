@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function OrdersPage(){return <main className="page"><div className="container"><div className="eyebrow">Your purchases</div><h1 className="pageTitle">Order history</h1><div className="panel"><p className="muted">Sign in to view verified purchases, payment status and secure download links.</p><Link className="primary" href="/login">Sign in to continue</Link></div></div></main>}

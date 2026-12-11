@@ -43,9 +43,9 @@ const routes: Route[] = [
   } },
 
   // ------------------------------------------------------------------- auth
-  { method: "POST", path: "auth/register", access: "public", limit: [5, 3_600_000], handler: async (c) => ({ user: await auth.register(c.ctx, await c.json()) }) },
+  { method: "POST", path: "auth/register", access: "public", limit: [5, 3_600_000], handler: async (c) => ({ user: await auth.register(c.ctx, await c.json() as Parameters<typeof auth.register>[1]) }) },
   { method: "POST", path: "auth/login", access: "public", limit: [10, 600_000], handler: async (c) => {
-      const { token, user } = await auth.login(c.ctx, await c.json());
+      const { token, user } = await auth.login(c.ctx, await c.json() as Parameters<typeof auth.login>[1]);
       const res = NextResponse.json({ user });
       res.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: isProd(), sameSite: "lax", path: "/", maxAge: c.ctx.config.sessionTtlSeconds });
       return res;
@@ -74,6 +74,7 @@ const routes: Route[] = [
       const d = await products.getProductBySlug(c.ctx, c.params.slug);
       return { ...d, reviews: await reviews.productReviews(c.ctx, d.product.id), related: await products.relatedProducts(c.ctx, d.product.id) };
   } },
+  { method: "GET", path: "sellers/:slug", access: "public", handler: async (c) => products.sellerStorefront(c.ctx, c.params.slug, intParam(c.query.get("page")) ?? 1) },
 
   // ------------------------------------------------------------ checkout
   { method: "POST", path: "checkout", access: "user", limit: [20, 60_000], handler: async (c) => checkout.createCheckout(c.ctx, c.auth.actor, (await c.json()).productIds) },
@@ -124,7 +125,7 @@ const routes: Route[] = [
   { method: "PATCH", path: "seller/products/:id", access: "user", handler: async (c) => ({ product: await products.updateProduct(c.ctx, c.auth.actor, c.params.id, await c.json()) }) },
   { method: "DELETE", path: "seller/products/:id", access: "user", handler: async (c) => { await products.deleteProduct(c.ctx, c.auth.actor, c.params.id); return ok(); } },
   { method: "GET", path: "seller/wallet", access: "user", handler: async (c) => wallet.sellerWallet(c.ctx, c.auth.actor) },
-  { method: "POST", path: "seller/payout-accounts", access: "user", limit: [10, 3_600_000], handler: async (c) => ({ account: await auth.addPayoutAccount(c.ctx, c.auth.actor, await c.json()) }) },
+  { method: "POST", path: "seller/payout-accounts", access: "user", limit: [10, 3_600_000], handler: async (c) => ({ account: await auth.addPayoutAccount(c.ctx, c.auth.actor, await c.json() as Parameters<typeof auth.addPayoutAccount>[2]) }) },
   { method: "POST", path: "seller/withdrawals", access: "user", limit: [10, 3_600_000], handler: async (c) => { const b = await c.json(); return { withdrawal: await wallet.requestWithdrawal(c.ctx, c.auth.actor, b.amountMinor, b.payoutAccountId) }; } },
   { method: "GET", path: "seller/reviews", access: "user", handler: async (c) => ({ reviews: await q.sellerReviews(c.ctx, c.auth.actor) }) },
 

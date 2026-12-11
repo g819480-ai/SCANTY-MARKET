@@ -1,8 +1,8 @@
-process.env.NODE_ENV = "test";
+Object.assign(process.env, { NODE_ENV: "test" });
 import { createHmac } from "node:crypto";
 import { baseDoc, createMemoryStore } from "@/core/store";
 import { FakeGateway } from "@/core/gateway";
-import { MemoryStorage, NoopScanner } from "@/core/files";
+import { MemoryStorage } from "@/core/files";
 import { hashPassword } from "@/core/security";
 import { ConsoleMailer, type Actor, type Ctx } from "@/services/context";
 import * as auth from "@/services/auth";
@@ -28,7 +28,7 @@ export function makeCtx(opts: { gateway?: boolean } = {}): TestEnv {
     store: createMemoryStore(),
     gateway: opts.gateway === false ? (null as never) : gateway,
     storage: new MemoryStorage(),
-    scanner: new NoopScanner(),
+    scanner: { scan: async () => "clean" as const },
     mailer: new ConsoleMailer(),
     config: {
       appUrl: "https://scanty.test",

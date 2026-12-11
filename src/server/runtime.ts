@@ -6,9 +6,7 @@ import { createMongoStore, getMongo } from "./mongo";
 import { LocalStorage, S3Storage } from "./storage";
 
 declare global {
-  // eslint-disable-next-line no-var
   var __scantyCtx: Promise<Ctx> | undefined;
-  // eslint-disable-next-line no-var
   var __scantyLimiter: MemoryRateLimiter | undefined;
 }
 

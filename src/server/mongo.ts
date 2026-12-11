@@ -56,7 +56,7 @@ class MongoCollection<D extends T.Doc> implements Collection<D> {
     const res = await this.col.updateOne(mapFilter(filter), {
       ...(update.$inc ? { $inc: update.$inc } : {}),
       $set: { ...(update.$set ?? {}), updatedAt: new Date() },
-    });
+    } as never);
     return res.matchedCount > 0;
   }
   async deleteOne(filter: Filter) {
@@ -65,7 +65,6 @@ class MongoCollection<D extends T.Doc> implements Collection<D> {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var __scantyMongo: Promise<{ client: MongoClient; db: Db }> | undefined;
 }
 
