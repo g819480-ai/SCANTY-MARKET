@@ -1,0 +1,3 @@
+{ "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "incremental": false, "types": [], "paths": {"@/*": ["./src/*"]} },
+  "include": ["src/core/**/*.ts", "src/services/**/*.ts", "tests/**/*.ts"] }
